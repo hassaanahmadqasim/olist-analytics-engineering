@@ -1,13 +1,14 @@
 """Inject late-arriving updates and bad rows into the batches (seeded, reproducible).
 Writes data/batches/injected_manifest.csv. Run once, right after make_batches.py."""
 import csv
+import os
 import random
 import sys
 
 from config import BATCH_DIR, SOURCES
 
 SEED = 42
-N_LATE = 300
+N_LATE = int(os.getenv("N_LATE", "300"))
 N_BAD = 5
 BASELINE_ID = "batch_000_baseline"
 FILES = {table: file for file, table in SOURCES.items()}

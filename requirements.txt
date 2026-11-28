@@ -1,4 +1,4 @@
-duckdb>=1.1
-dbt-core>=1.9
-dbt-duckdb>=1.9
-python-dotenv>=1.0
+dbt-core==1.12.7
+dbt-duckdb==1.11.1
+duckdb==2.0.1
+python-dotenv==1.2.4

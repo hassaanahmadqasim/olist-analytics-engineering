@@ -1,0 +1,57 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  dbt-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      # CI runs on the committed sample (data/sample). Full data stays local (licence, size).
+      RAW_DATA_DIR: data/sample
+      N_LATE: "60"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Build weekly batches
+        run: python ingestion/make_batches.py
+
+      - name: Inject late updates and bad rows
+        run: python ingestion/inject_issues.py
+
+      - name: Load bronze
+        run: python ingestion/load_all.py
+
+      - name: Reconcile bronze
+        run: python ingestion/verify_bronze.py
+
+      - name: dbt build (models + tests)
+        working-directory: dbt_project
+        run: dbt build
+
+      - name: Upload dbt artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dbt-artifacts
+          path: |
+            dbt_project/target/run_results.json
+            dbt_project/target/manifest.json
+          if-no-files-found: ignore
