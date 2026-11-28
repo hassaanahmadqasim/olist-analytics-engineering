@@ -1,0 +1,25 @@
+version: 2
+
+exposures:
+  - name: olist_powerbi_report
+    label: Olist Power BI report
+    type: dashboard
+    maturity: medium
+    owner:
+      name: Hassaan Ahmad Qasim
+    description: >
+      Two-page Power BI report. Page 1: business insights (revenue, cancellation, delivery vs
+      review score). Page 2: data quality and pipeline health (test results, quarantine, batches).
+    depends_on:
+      - ref('fct_orders')
+      - ref('fct_order_items')
+      - ref('fct_payments')
+      - ref('fct_reviews')
+      - ref('dim_customers')
+      - ref('dim_products')
+      - ref('dim_sellers')
+      - ref('dim_date')
+      - ref('mart_kpis_monthly')
+      - ref('mart_delivery_delay_vs_review')
+      - ref('mart_revenue_by_state_category')
+      - ref('quarantine_rows')

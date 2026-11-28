@@ -17,3 +17,9 @@ Olist is a static snapshot, not a live system. The pipeline simulates incrementa
 ## CI
 
 Every push runs the full pipeline on a committed 2,500-order sample of Olist (data/sample): batch slicing, injection, bronze load, reconciliation, then dbt build with all tests. The full dataset is not committed (size and licence) and is run locally.
+
+## dbt docs and lineage
+
+https://hassaanahmadqasim.github.io/olist-analytics-engineering/
+
+Deployed by CI on every push to main. Built from the CI sample data, so counts differ from the full run.
