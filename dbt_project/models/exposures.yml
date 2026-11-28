@@ -2,7 +2,7 @@ version: 2
 
 exposures:
   - name: olist_powerbi_report
-    label: Olist Power BI report
+    label: Power BI report
     type: dashboard
     maturity: medium
     owner:
