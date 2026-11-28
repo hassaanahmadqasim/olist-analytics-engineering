@@ -1,0 +1,56 @@
+version: 2
+
+models:
+  - name: stg_customers
+    description: >
+      One row per customer_id (a per-order id in Olist). Use customer_unique_id to identify
+      a person. Zip prefix padded to 5 digits.
+    columns:
+      - name: customer_id
+        data_tests: [unique, not_null]
+      - name: customer_unique_id
+        data_tests: [not_null]
+      - name: state
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [AC, AL, AP, AM, BA, CE, DF, ES, GO, MA, MT, MS, MG, PA, PB, PR, PE, PI, RJ, RN, RS, RO, RR, SC, SP, SE, TO]
+
+  - name: stg_sellers
+    description: One row per seller_id.
+    columns:
+      - name: seller_id
+        data_tests: [unique, not_null]
+      - name: state
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [AC, AL, AP, AM, BA, CE, DF, ES, GO, MA, MT, MS, MG, PA, PB, PR, PE, PI, RJ, RN, RS, RO, RR, SC, SP, SE, TO]
+
+  - name: stg_product_category_translation
+    description: Portuguese to English category names (71 rows).
+    columns:
+      - name: product_category_name
+        data_tests: [unique, not_null]
+
+  - name: stg_products
+    description: >
+      One row per product_id. Column typos fixed (lenght -> length).
+      Category null or untranslated -> 'unknown'.
+    columns:
+      - name: product_id
+        data_tests: [unique, not_null]
+      - name: product_category
+        data_tests: [not_null]
+
+  - name: stg_geolocation
+    description: >
+      One row per zip prefix (from ~1M raw rows). Median lat/lng, points outside Brazil removed.
+      n_points is the number of raw points behind each prefix.
+    columns:
+      - name: zip_code_prefix
+        data_tests: [unique, not_null]
+      - name: latitude
+        data_tests: [not_null]
+      - name: longitude
+        data_tests: [not_null]

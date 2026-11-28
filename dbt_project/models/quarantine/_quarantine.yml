@@ -1,0 +1,21 @@
+version: 2
+
+models:
+  - name: quarantine_rows
+    description: >
+      Rows rejected from bronze, with reason and raw JSON. Nothing is silently dropped.
+      source_type separates synthetic (injected) defects from organic Olist defects.
+    columns:
+      - name: source_table
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [orders, order_items, order_payments, order_reviews]
+      - name: reject_reason
+        data_tests: [not_null]
+      - name: source_type
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [injected, organic]

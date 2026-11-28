@@ -21,3 +21,6 @@ models:
     staging:
       +materialized: table
       +schema: silver
+    quarantine:
+      +materialized: table
+      +schema: quarantine

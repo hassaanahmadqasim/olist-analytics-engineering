@@ -1,4 +1,4 @@
-"""Rebuild bronze from every batch folder, in batch order."""
+"""Rebuild bronze from every batch folder, in batch order. Also loads the injection manifest."""
 import duckdb
 
 from config import BATCH_DIR, WAREHOUSE_PATH
@@ -14,8 +14,17 @@ def main() -> None:
     for d in batches:
         loaded = load_batch(con, d, d.name, verbose=False)
         print(f"{d.name:28} orders={loaded.get('orders', 0):>6,}  tables={len(loaded)}")
+
+    manifest = BATCH_DIR / "injected_manifest.csv"
+    if manifest.exists():
+        con.execute(
+            "CREATE TABLE bronze.injected_manifest AS SELECT * FROM "
+            f"read_csv('{manifest.as_posix()}', header=true, all_varchar=true)"
+        )
+        n = con.execute("SELECT count(*) FROM bronze.injected_manifest").fetchall()[0][0]
+        print(f"\ninjected_manifest: {n} rows")
     con.close()
-    print(f"\n{len(batches)} batches loaded into {WAREHOUSE_PATH}")
+    print(f"{len(batches)} batches loaded into {WAREHOUSE_PATH}")
 
 
 if __name__ == "__main__":

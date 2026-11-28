@@ -14,3 +14,7 @@ sources:
       - name: sellers
       - name: geolocation
       - name: product_category_translation
+      - name: injected_manifest
+        description: >
+          Log of synthetic defects injected by ingestion/inject_issues.py.
+          Simulation metadata, not Olist data. Used to prove the pipeline catches them.
