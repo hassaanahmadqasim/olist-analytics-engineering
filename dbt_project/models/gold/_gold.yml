@@ -1,0 +1,133 @@
+version: 2
+
+models:
+  - name: dim_date
+    description: Calendar dimension, Sep 2016 - Dec 2018. date_key is yyyymmdd.
+    columns:
+      - name: date_key
+        data_tests: [unique, not_null]
+
+  - name: dim_customers
+    description: >
+      One row per customer_unique_id (a person) with in-scope orders. Location from their latest order.
+      Repeat buyers are about 3% of customers, a data limitation: not used for retention analysis.
+    columns:
+      - name: customer_key
+        data_tests: [unique, not_null]
+
+  - name: dim_products
+    description: One row per product. Category is 'unknown' when missing or untranslated.
+    columns:
+      - name: product_key
+        data_tests: [unique, not_null]
+
+  - name: dim_sellers
+    description: One row per seller, with zip-prefix coordinates.
+    columns:
+      - name: seller_key
+        data_tests: [unique, not_null]
+
+  - name: fct_orders
+    description: >
+      One row per order, in-scope window only (Jan 2017 - Aug 2018). Items, payments and reviews
+      are pre-aggregated to order level in int_ models, so there is no join fan-out.
+    columns:
+      - name: order_id
+        data_tests: [unique, not_null]
+      - name: customer_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_customers')
+                field: customer_key
+      - name: purchase_date_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_key
+      - name: net_revenue
+        description: Item price excl. freight on orders that are not canceled/unavailable. Not refund-adjusted.
+        data_tests: [not_null]
+
+  - name: fct_order_items
+    description: One row per order item (in scope). Grain needed for category and seller analysis.
+    columns:
+      - name: order_item_key
+        data_tests: [unique, not_null]
+      - name: order_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('fct_orders')
+                field: order_id
+      - name: customer_key
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_customers')
+                field: customer_key
+      - name: product_key
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_products')
+                field: product_key
+      - name: seller_key
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_sellers')
+                field: seller_key
+      - name: purchase_date_key
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_key
+
+  - name: fct_payments
+    description: One row per payment row (in-scope orders). Payment type, installments, value.
+    columns:
+      - name: payment_key
+        data_tests: [unique, not_null]
+      - name: order_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('fct_orders')
+                field: order_id
+      - name: payment_value
+        data_tests: [not_null]
+
+  - name: fct_reviews
+    description: One row per order with a review (latest answered). Includes delivery delay for context.
+    columns:
+      - name: order_id
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('fct_orders')
+                field: order_id
+      - name: review_score
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [1, 2, 3, 4, 5]
+                quote: false
+
+  - name: mart_kpis_monthly
+    description: Monthly KPIs. Formulas in macros/metrics.sql, definitions in docs/metrics.md.
+    columns:
+      - name: year_month
+        data_tests: [unique, not_null]
+
+  - name: mart_delivery_delay_vs_review
+    description: Average review score by delivery delay bucket (delivered orders with a review).
+
+  - name: mart_revenue_by_state_category
+    description: Net revenue by customer state and product category.

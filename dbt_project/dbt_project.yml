@@ -26,6 +26,9 @@ models:
     intermediate:
       +materialized: table
       +schema: silver
+    gold:
+      +materialized: table
+      +schema: gold
     quarantine:
       +materialized: table
       +schema: quarantine
