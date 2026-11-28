@@ -1,0 +1,44 @@
+version: 2
+
+models:
+  - name: int_order_items_agg
+    description: One row per order with items. Sums price and freight. Prevents join fan-out.
+    columns:
+      - name: order_id
+        data_tests: [unique, not_null]
+
+  - name: int_order_payments_agg
+    description: One row per order with payments. Sums payment rows. Prevents join fan-out.
+    columns:
+      - name: order_id
+        data_tests: [unique, not_null]
+
+  - name: int_order_reviews_latest
+    description: One row per order. Latest answered review kept (547 raw orders have 2+ reviews).
+    columns:
+      - name: order_id
+        data_tests: [unique, not_null]
+
+  - name: int_orders
+    description: >
+      One row per order. Joins customers and the pre-aggregated items, payments and reviews.
+      Metric building blocks live here: net_revenue, is_on_time, delivery_days, delivery_delay_days.
+      Orders without items (cancelled/unavailable) are kept with zero values.
+    columns:
+      - name: order_id
+        data_tests: [unique, not_null]
+      - name: customer_unique_id
+        data_tests: [not_null]
+      - name: items_price
+        data_tests: [not_null]
+      - name: net_revenue
+        description: Item price excl. freight, 0 for canceled/unavailable. Not refund-adjusted.
+        data_tests: [not_null]
+      - name: is_on_time
+        description: Delivered date <= estimated date. Null unless the order is validly delivered.
+      - name: review_score
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [1, 2, 3, 4, 5]
+                quote: false

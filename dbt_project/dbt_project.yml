@@ -15,10 +15,15 @@ vars:
   end_date_exclusive: "2018-09-01"
   valid_order_statuses:
     [created, approved, invoiced, processing, shipped, delivered, unavailable, canceled]
+  # Max allowed gap (BRL) between payments and items + freight before the warn test fires.
+  recon_tolerance: 1.00
 
 models:
   olist:
     staging:
+      +materialized: table
+      +schema: silver
+    intermediate:
       +materialized: table
       +schema: silver
     quarantine:
