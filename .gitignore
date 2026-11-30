@@ -12,3 +12,4 @@ dbt_project/dbt_packages/
 .vscode/
 data/batches/
 dbt_project/.user.yml
+powerbi/data/

@@ -46,6 +46,9 @@ jobs:
         working-directory: dbt_project
         run: dbt build
 
+      - name: Export Power BI tables
+        run: python ingestion/export_for_powerbi.py
+
       - name: Generate dbt docs
         working-directory: dbt_project
         run: dbt docs generate --static
