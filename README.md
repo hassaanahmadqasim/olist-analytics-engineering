@@ -115,11 +115,11 @@ python ingestion/make_batches.py
 python ingestion/inject_issues.py
 python ingestion/load_all.py
 python ingestion/verify_bronze.py
-# then dbt build, as in .github/workflows/ci.yml
+cd dbt_project
+dbt build
+cd ..
 python ingestion/export_for_powerbi.py
 ```
-
-`.github/workflows/ci.yml` has the exact dbt commands.
 
 ## Trade-offs and honest limits
 
